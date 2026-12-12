@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Screening reads a CV for evidence, not job titles, finds every role that evidence fits, runs a timed interview, and explains every score. Employers get a ranked shortlist only with candidate consent. Job boards can embed it by API.">
+<link rel="icon" href="data:,">
+<title>Screening — your title is one line. Your evidence is the whole page.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,650;1,6..72,500&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef2f3; --surface:#ffffff; --surface2:#e2eaec; --ink:#0e212b;
+  --text:#0e212b; --muted:#3c515c; --line:#c3d2d8;
+  --accent:#0a6e62; --accent-strong:#07594f; --on-accent:#ffffff;
+  --accent-soft:#d7efea; --amber:#965400; --amber-soft:#fbeed3; --marker:#ffe08a;
+  --dark-panel:#0c1f29; --dark-text:#eef5f7; --dark-muted:#b4c9d1; --dark-line:#2a4351;
+  --radius:16px; --shadow:0 22px 48px rgba(14,33,43,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b161d; --surface:#14242e; --surface2:#1b303c; --ink:#eef5f7;
+    --text:#eef5f7; --muted:#b0c4cd; --line:#2a414e;
+    --accent:#3ec9b6; --accent-strong:#3ec9b6; --on-accent:#0b161d;
+    --accent-soft:#163832; --amber:#f2b15c; --amber-soft:#3a2c17; --marker:#8a6a14;
+    --dark-panel:#07131a; --dark-text:#eef5f7; --dark-muted:#a9bfc8; --dark-line:#223946;
+    --shadow:0 22px 48px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+::selection{background:var(--marker);color:#0e212b}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.serif{font-family:"Newsreader",Georgia,serif}
+
+/* ---------- Nav ---------- */
+nav{display:flex;align-items:center;gap:22px;padding:18px 0;flex-wrap:wrap;position:relative;z-index:5}
+.wordmark{font-family:"Newsreader",Georgia,serif;font-size:1.7rem;font-weight:650;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
+.wordmark span{color:var(--accent)}
+nav .links{display:flex;gap:2px;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-weight:600;font-size:.95rem;color:var(--muted);padding:12px;min-height:44px;display:inline-flex;align-items:center}
+nav .links a:hover{color:var(--text);text-decoration:underline;text-underline-offset:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid transparent;font-weight:700;font-size:.98rem;text-decoration:none;transition:background .18s ease,transform .18s ease,border-color .18s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-strong);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--muted);transform:translateY(-1px)}
+.btn-light{background:var(--dark-text);color:#0c1f29}
+.btn-light:hover{background:#fff;transform:translateY(-1px)}
+
+/* ---------- Hero ---------- */
+.hero-zone{position:relative}
+.hero-zone::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1.1px,transparent 1.1px);background-size:26px 26px;opacity:.55;mask-image:linear-gradient(to bottom,black 55%,transparent 96%);-webkit-mask-image:linear-gradient(to bottom,black 55%,transparent 96%);pointer-events:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:52px;padding:38px 0 64px;align-items:start;position:relative}
+.hero-kicker{display:inline-flex;align-items:center;gap:9px;font-family:"IBM Plex Mono",monospace;font-size:.83rem;font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 15px 8px 11px}
+.hero-kicker i{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--accent-soft)}50%{box-shadow:0 0 0 7px transparent}}
+h1{font-family:"Newsreader",Georgia,serif;font-weight:650;font-size:clamp(2.55rem,5.4vw,4.35rem);line-height:1.04;letter-spacing:-.015em;margin:22px 0 20px;text-wrap:balance}
+.struck-wrap{display:inline-block;position:relative;white-space:nowrap;color:var(--muted)}
+.struck-wrap svg{position:absolute;left:-2%;top:52%;width:104%;height:.3em;transform:translateY(-50%);overflow:visible;pointer-events:none}
+.struck-wrap path{fill:none;stroke:var(--amber);stroke-width:6;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .7s .25s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.rotator{display:inline-block;min-width:1ch;color:var(--accent);transition:opacity .28s ease,transform .28s ease}
+.rotator.swap{opacity:0;transform:translateY(10px)}
+.lede{font-size:1.15rem;color:var(--muted);max-width:34em;margin:0 0 16px}
+.lede strong{color:var(--text)}
+.mark{background:linear-gradient(to top,var(--marker) 42%,transparent 42%);padding:0 2px;color:var(--text);font-weight:700}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 18px}
+.hero-note{font-size:.94rem;color:var(--muted);max-width:33em;margin:0}
+.hero-note strong{color:var(--text)}
+.hero-proof{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.hero-proof div b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.35rem;font-weight:600}
+.hero-proof div span{color:var(--muted);font-size:.87rem}
+
+/* Scanner demo */
+.scanner{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.scanner-head{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:.94rem}
+.scanner-head .dots{display:flex;gap:6px}
+.scanner-head .dots i{width:10px;height:10px;border-radius:50%;background:var(--surface2);border:1px solid var(--line)}
+.scanner-head .tag{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:.76rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:999px}
+.scanner-body{padding:20px;position:relative}
+.scanline{position:absolute;left:0;right:0;top:0;height:44px;background:linear-gradient(to bottom,transparent,var(--accent-soft));border-bottom:2px solid var(--accent);opacity:0;pointer-events:none;z-index:2}
+.scanner.playing .scanline{animation:scan 3.4s ease-in-out forwards}
+@keyframes scan{0%{top:-44px;opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+.cv-name{font-family:"Newsreader",Georgia,serif;font-size:1.3rem;font-weight:650}
+.cv-title{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+.cv-line{padding:8px 10px;margin:0 -10px;border-radius:8px;color:var(--muted);font-size:.95rem;transition:background .4s ease,color .4s ease}
+.cv-line.lit{background:var(--amber-soft);color:var(--text)}
+.cv-line b{color:var(--text)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:40px}
+.chip{font-size:.86rem;font-weight:700;background:var(--accent-soft);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:7px 13px;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .35s ease,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.chip.in{opacity:1;transform:none}
+.chip small{font-weight:600;color:var(--muted)}
+.scan-verdict{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;font-size:.94rem;color:var(--muted);opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
+.scan-verdict.in{opacity:1;transform:none}
+.scan-verdict strong{color:var(--text)}
+.scanner-foot{display:flex;align-items:center;gap:14px;padding:14px 20px;border-top:1px solid var(--line);background:var(--surface2);flex-wrap:wrap}
+.replay{min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem}
+.replay:hover{border-color:var(--accent);color:var(--accent)}
+.scanner-foot span{font-size:.86rem;color:var(--muted)}
+
+/* Marquee */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);overflow:hidden;padding:15px 0}
+.marquee-track{display:flex;gap:0;width:max-content;animation:marquee 38s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee-track span{font-family:"Newsreader",Georgia,serif;font-size:1.12rem;font-weight:500;white-space:nowrap;padding:0 14px}
+.marquee-track span::after{content:"→";color:var(--accent);font-family:"Public Sans",sans-serif;font-weight:800;padding-left:28px}
+
+/* ---------- Sections ---------- */
+section.block{padding:84px 0}
+h2.big{font-family:"Newsreader",Georgia,serif;font-weight:650;font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.012em;margin:0 0 16px;text-wrap:balance;max-width:17em}
+.sub{color:var(--muted);font-size:1.08rem;max-width:40em;margin:0 0 42px}
+.sub strong{color:var(--text)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* Title trap comparison */
+.trap{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.trap-card{border-radius:20px;padding:30px;border:1px solid var(--line);background:var(--surface)}
+.trap-card.old{opacity:.92}
+.trap-card.new{border-color:var(--accent);box-shadow:var(--shadow)}
+.trap-card h3{margin:0 0 6px;font-size:1.18rem}
+.trap-card .who{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:14px}
+.trap-card.new .who{color:var(--accent)}
+.trap-card ul{list-style:none;margin:16px 0 0;padding:0}
+.trap-card li{padding:11px 0;border-top:1px solid var(--surface2);color:var(--muted);font-size:.97rem}
+.trap-card li strong{color:var(--text)}
+.trap-card.old li::before{content:"✕  ";color:var(--amber);font-weight:800}
+.trap-card.new li::before{content:"✓  ";color:var(--accent);font-weight:800}
+
+/* Persona explorer */
+.persona-tabs{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+.ptab{min-height:48px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.94rem;color:var(--muted);transition:all .18s ease}
+.ptab:hover{border-color:var(--muted);color:var(--text)}
+.ptab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.persona-panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:44px}
+.persona-panel.swap{animation:panelin .45s ease}
+@keyframes panelin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.persona-from{font-family:"IBM Plex Mono",monospace;font-size:.82rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--amber)}
+.persona-panel h3{font-family:"Newsreader",Georgia,serif;font-size:1.7rem;font-weight:650;margin:8px 0 10px;line-height:1.15}
+.persona-panel .story{color:var(--muted);margin:0 0 18px}
+.evidence-list{list-style:none;margin:0;padding:0}
+.evidence-list li{padding:10px 0;border-top:1px dashed var(--line);font-size:.95rem;color:var(--muted)}
+.evidence-list li b{color:var(--text)}
+.evidence-list li::before{content:"▸ ";color:var(--accent);font-weight:800}
+.role-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 16px;padding:14px 0}
+.role-row + .role-row{border-top:1px solid var(--surface2)}
+.role-name{font-weight:700}
+.role-why{grid-column:1;color:var(--muted);font-size:.9rem}
+.role-fit{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.08rem;text-align:right}
+.bar{grid-column:1 / -1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(to right,var(--accent),var(--amber));border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.role-row.top .role-fit{color:var(--accent)}
+.panel-note{grid-column:1 / -1;font-size:.9rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;margin:0}
+.panel-note strong{color:var(--text)}
+
+/* Journey */
+.journey{position:relative}
+.journey::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.journey .progress{position:absolute;left:23px;top:10px;width:2px;height:0;background:var(--accent);transition:height .3s linear}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,.85fr);gap:28px;padding:26px 0;align-items:start;position:relative}
+.step-num{width:48px;height:48px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:600;position:relative;z-index:1;transition:all .35s ease}
+.step.in .step-num{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.08)}
+.step h3{margin:6px 0 6px;font-size:1.24rem;letter-spacing:-.01em}
+.step p{margin:0;color:var(--muted)}
+.step p strong{color:var(--text)}
+.step-aside{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;font-size:.93rem;color:var(--muted)}
+.step-aside b{color:var(--text);display:block;margin-bottom:3px}
+.step-aside .mono{color:var(--accent);font-weight:600}
+
+/* Interview demo */
+.interview{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.iv-card{background:var(--dark-panel);color:var(--dark-text);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+.iv-top{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.iv-top b{font-size:1rem}
+.iv-top .mode{font-family:"IBM Plex Mono",monospace;font-size:.76rem;font-weight:600;border:1px solid var(--dark-line);border-radius:999px;padding:5px 11px;color:var(--dark-muted)}
+.timer{margin-left:auto;display:flex;align-items:center;gap:9px;font-family:"IBM Plex Mono",monospace;font-weight:600}
+.timer-ring{width:38px;height:38px;transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:4}
+.timer-ring .track{stroke:var(--dark-line)}
+.timer-ring .fill{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
+.iv-q{font-family:"Newsreader",Georgia,serif;font-size:1.42rem;line-height:1.3;margin:0 0 16px;min-height:2.6em}
+.iv-q .caret{display:inline-block;width:9px;height:1.05em;background:var(--accent);vertical-align:-.15em;margin-left:3px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.iv-a{color:var(--dark-muted);margin:0 0 16px;min-height:4.6em;font-size:.98rem}
+.iv-follow{border:1px solid var(--dark-line);border-radius:var(--radius);padding:14px 16px;color:var(--dark-muted);font-size:.94rem;margin-bottom:18px;opacity:0;transform:translateY(8px);transition:all .4s ease}
+.iv-follow.in{opacity:1;transform:none}
+.iv-follow b{color:var(--dark-text);display:block;margin-bottom:2px}
+.iv-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.iv-status{font-size:.88rem;color:var(--dark-muted)}
+.rubric{display:grid;gap:12px;margin-top:22px}
+.rubric-row{display:grid;grid-template-columns:148px minmax(0,1fr) 48px;gap:14px;align-items:center;font-size:.93rem}
+.rubric-row .bar{background:var(--dark-line);grid-column:auto}
+.rubric-row .bar i{background:linear-gradient(to right,var(--accent),var(--amber))}
+.rubric-row .mono{text-align:right;font-weight:600}
+.iv-score{display:flex;align-items:baseline;gap:12px;margin-top:20px;border-top:1px solid var(--dark-line);padding-top:16px}
+.iv-score b{font-family:"IBM Plex Mono",monospace;font-size:2.2rem;font-weight:600;color:var(--accent)}
+.iv-score span{color:var(--dark-muted);font-size:.92rem}
+.feature-list{list-style:none;margin:0;padding:0}
+.feature-list li{padding:19px 0;border-top:1px solid var(--line);color:var(--muted)}
+.feature-list li:first-child{border-top:2px solid var(--text)}
+.feature-list strong{color:var(--text);display:block;font-size:1.06rem;margin-bottom:3px}
+
+/* Prep / gamification */
+.prep{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:start}
+.week{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+.week h3{margin:0 0 4px;font-size:1.1rem}
+.week .cap{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+.day{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 0;border-top:1px solid var(--surface2)}
+.day b{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--accent)}
+.day span{color:var(--muted);font-size:.95rem}
+.day span strong{color:var(--text);display:block}
+.day .mins{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--muted)}
+.streak{display:flex;gap:7px;margin:20px 0 8px;flex-wrap:wrap}
+.streak i{width:30px;height:30px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-style:normal;color:transparent;transform:scale(.6);opacity:0;transition:all .35s cubic-bezier(.2,1.5,.4,1)}
+.streak i.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:800}
+.streak.in i{transform:none;opacity:1}
+.badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.badge{font-size:.88rem;font-weight:700;border:1px solid var(--amber);background:var(--amber-soft);border-radius:999px;padding:8px 14px}
+.badge.locked{border-color:var(--line);background:transparent;color:var(--muted)}
+
+/* Employers */
+.employer{background:var(--dark-panel);color:var(--dark-text);border-radius:26px;padding:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px}
+.employer h2.big{color:var(--dark-text)}
+.employer .sub{color:var(--dark-muted);margin-bottom:26px}
+.employer .sub strong{color:var(--dark-text)}
+.employer ul{list-style:none;margin:0;padding:0}
+.employer li{padding:15px 0;border-top:1px solid var(--dark-line);color:var(--dark-muted)}
+.employer li strong{color:var(--dark-text);display:block;margin-bottom:2px}
+.shortlist{background:rgba(255,255,255,.04);border:1px solid var(--dark-line);border-radius:20px;padding:24px;align-self:start}
+.shortlist h3{margin:0 0 4px;font-size:1.08rem}
+.shortlist .cap{color:var(--dark-muted);font-size:.9rem;margin:0 0 8px}
+.cand{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px 18px;align-items:center;padding:14px 10px;border-top:1px solid var(--dark-line);border-radius:10px;transition:opacity .4s ease,background .4s ease}
+.cand .rank{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent);font-size:1.05rem}
+.cand b{display:block}
+.cand span{color:var(--dark-muted);font-size:.87rem;display:block}
+.cand .num{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+.cand .num small{display:block;font-family:"Public Sans",sans-serif;color:var(--dark-muted);font-weight:600;font-size:.7rem;letter-spacing:.05em}
+.cand.hidden-cand{opacity:.32}
+.cand.hidden-cand b{text-decoration:line-through}
+.consent-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.switch{position:relative;width:58px;height:32px;flex:none;border-radius:999px;border:1px solid var(--dark-line);background:rgba(255,255,255,.06);transition:background .25s ease}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--dark-muted);transition:all .25s ease}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{left:29px;background:#fff}
+.consent-row p{margin:0;color:var(--dark-muted);font-size:.92rem;flex:1;min-width:200px}
+.consent-row p strong{color:var(--dark-text)}
+
+/* Moat loop */
+.moat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.loop{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow)}
+.loop-step{display:flex;gap:16px;padding:15px 0;border-top:1px dashed var(--line);align-items:flex-start;opacity:.45;transition:opacity .4s ease}
+.loop-step:first-child{border-top:none}
+.loop-step.active{opacity:1}
+.loop-step .dot{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:600;transition:all .35s ease}
+.loop-step.active .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.12)}
+.loop-step b{display:block}
+.loop-step span{color:var(--muted);font-size:.93rem}
+.loop-foot{margin:16px 0 0;font-size:.92rem;color:var(--muted)}
+.loop-foot strong{color:var(--text)}
+
+/* API */
+.api{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.code{background:var(--dark-panel);color:#cfe3ea;border-radius:20px;padding:26px;font-family:"IBM Plex Mono",monospace;font-size:.86rem;line-height:1.7;overflow-x:auto;box-shadow:var(--shadow)}
+.code .k{color:#3ec9b6}.code .s{color:#f2b15c}.code .c{color:#7d97a3}
+.api-points{list-style:none;margin:0;padding:0}
+.api-points li{padding:16px 0;border-top:1px solid var(--line);color:var(--muted)}
+.api-points strong{color:var(--text);display:block;margin-bottom:2px}
+
+/* FAQ + close */
+.faq{max-width:840px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:1.06rem;padding:20px 38px 20px 0;position:relative;list-style:none;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:13px;font-size:1.55rem;font-weight:500;color:var(--accent);transition:transform .25s ease}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 22px;color:var(--muted);max-width:45em}
+details p strong{color:var(--text)}
+.close{background:var(--dark-panel);color:var(--dark-text);border-radius:26px;padding:64px 56px;position:relative;overflow:hidden}
+.close::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dark-line) 1.1px,transparent 1.1px);background-size:26px 26px;opacity:.6;pointer-events:none}
+.close h2{font-family:"Newsreader",Georgia,serif;font-weight:650;font-size:clamp(2.2rem,4.6vw,3.4rem);line-height:1.05;margin:0 0 18px;max-width:16em;text-wrap:balance;position:relative}
+.close h2 em{color:var(--accent);font-style:italic}
+.close p{color:var(--dark-muted);font-size:1.1rem;max-width:38em;margin:0 0 30px;position:relative}
+.close .hero-actions{position:relative;margin:0}
+footer{padding:34px 0 46px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.93rem}
+footer .wordmark{font-size:1.3rem;color:var(--text);margin-right:0}
+footer a{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:none}
+footer a:hover{text-decoration:underline;text-underline-offset:4px}
+footer .spacer{flex:1}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;gap:40px;padding-top:22px}
+  .trap,.persona-panel,.interview,.prep,.employer,.moat,.api{grid-template-columns:1fr;gap:34px}
+  .employer{padding:38px 26px}
+  .close{padding:44px 28px}
+  .step{grid-template-columns:48px minmax(0,1fr)}
+  .step-aside{grid-column:2}
+  section.block{padding:60px 0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  nav{gap:8px}
+  nav .links{order:3;width:100%}
+  .persona-panel,.week,.loop{padding:22px}
+  .rubric-row{grid-template-columns:112px minmax(0,1fr) 44px;gap:10px}
+  .cand{grid-template-columns:26px minmax(0,1fr) auto}
+  .cand .num:last-child{display:none}
+  .hero-proof{gap:18px}
+  .day{grid-template-columns:44px minmax(0,1fr)}
+  .day .mins{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+  .chip,.scan-verdict,.iv-follow,.streak i{opacity:1;transform:none}
+  .loop-step{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="hero-zone">
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="wordmark" href="#top">Screening<span>.</span></a>
+    <div class="links">
+      <a href="#paths">Career paths</a>
+      <a href="#how">How it works</a>
+      <a href="#interview">Interview</a>
+      <a href="#employers">Employers</a>
+      <a href="#api">API</a>
+      <a href="#questions">Questions</a>
+    </div>
+    <a class="btn btn-primary" href="#paths">See what you fit</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <span class="hero-kicker"><i></i> Launching today · candidates, employers, job boards</span>
+      <h1>Your title says <span class="struck-wrap"><span id="struck-title">Support Lead</span><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 C 80 8, 210 17, 296 9"/></svg></span>.<br>Your evidence says <span class="rotator" id="rotator">QA Engineer</span>.</h1>
+      <p class="lede">Screening reads a CV for <span class="mark">evidence, not titles</span>. Every skill counts at full value wherever it was used — in a job, an internship, a final-year project, or the work nobody gave you a title for.</p>
+      <p class="lede">Then it interviews you against the role you pick, scores every answer against a published rubric, and <strong>shows its working</strong>. Employers see a ranked shortlist only after you say yes.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#paths">Explore the career paths</a>
+        <a class="btn btn-ghost" href="#interview">Watch an interview score itself</a>
+      </div>
+      <p class="hero-note">Teacher, accountant, support lead, retail manager, QA engineer, fresh graduate — <strong>the title trap is the same, so the fix is the same.</strong></p>
+      <div class="hero-proof">
+        <div><b data-count="6">0</b><span>career paths demoed below</span></div>
+        <div><b data-count="4">0</b><span>rubric marks on every answer</span></div>
+        <div><b data-count="2">0</b><span>interview modes: quick &amp; full</span></div>
+        <div><b data-count="1">0</b><span>combined profile, no ladder</span></div>
+      </div>
+    </div>
+
+    <div class="scanner" id="scanner" aria-label="Animated example of a CV being scanned for evidence">
+      <div class="scanner-head"><span class="dots"><i></i><i></i><i></i></span> Evidence scan <span class="tag">EXAMPLE CV</span></div>
+      <div class="scanner-body">
+        <div class="scanline"></div>
+        <div class="cv-name">Amara O.</div>
+        <div class="cv-title">Customer Support Lead · 4 years · fintech</div>
+        <p class="cv-line" data-chip="0">Reproduced and documented <b>300+ product bugs</b> with steps, logs and severity for engineering.</p>
+        <p class="cv-line" data-chip="1">Wrote <b>SQL queries</b> to investigate failed payments and reconcile disputed transactions.</p>
+        <p class="cv-line" data-chip="2">Built the <b>onboarding playbook</b> that cut new-agent ramp time from 6 weeks to 3.</p>
+        <p class="cv-line" data-chip="3">Ran <b>weekly QA checks</b> on help-centre content after every release.</p>
+        <div class="chip-row" id="chip-row">
+          <span class="chip">Bug reproduction <small>· full value</small></span>
+          <span class="chip">SQL <small>· full value</small></span>
+          <span class="chip">Onboarding design <small>· full value</small></span>
+          <span class="chip">Release QA <small>· full value</small></span>
+        </div>
+        <p class="scan-verdict" id="scan-verdict">Title on file: <strong>Support Lead</strong>. Roles this evidence fits: <strong>QA Engineer, Product Operations, Customer Success</strong> — with gaps named for each.</p>
+      </div>
+      <div class="scanner-foot">
+        <button class="replay" id="scan-replay" type="button">↻ Replay the scan</button>
+        <span>Every skill keeps the sentence that proves it.</span>
+      </div>
+    </div>
+  </header>
+</div>
+</div>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-track"></div></div>
+
+<div class="wrap">
+  <section class="block" id="trap">
+    <h2 class="big reveal">Hiring filters by title. Talent doesn't live there.</h2>
+    <p class="sub reveal">Applicant tracking systems keyword-match your last job title and throw away the rest of the page. Screening was built to read the rest of the page.</p>
+    <div class="trap">
+      <div class="trap-card old reveal">
+        <span class="who">The old filter</span>
+        <h3>Title in, verdict out</h3>
+        <ul>
+          <li><strong>Keyword bingo:</strong> your CV is scored on words, not work.</li>
+          <li><strong>Title ceiling:</strong> support can never become QA, QA can never become data.</li>
+          <li><strong>Silent rejection:</strong> no reason, no gap list, no way to improve.</li>
+          <li><strong>Freshers invisible:</strong> no job history means no profile at all.</li>
+          <li><strong>Black-box scores:</strong> a number nobody can explain or appeal.</li>
+        </ul>
+      </div>
+      <div class="trap-card new reveal">
+        <span class="who">Screening</span>
+        <h3>Evidence in, options out</h3>
+        <ul>
+          <li><strong>Evidence graph:</strong> skills extracted with the proving sentence attached.</li>
+          <li><strong>Every role you fit:</strong> ranked by evidence, gaps named separately.</li>
+          <li><strong>Interview, not just filter:</strong> timed questions for the role you chose.</li>
+          <li><strong>Projects count:</strong> internships, final-year projects and skillsets are first-class.</li>
+          <li><strong>Explained scores:</strong> rubric, rationale and rubric version stored per answer.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="paths" style="padding-top:0">
+    <h2 class="big reveal">One profile. Every direction it can honestly go.</h2>
+    <p class="sub reveal">Jobs, internships, final-year projects and plain skillsets go into <strong>one combined pool</strong> — no ladder, no ranking by where a skill was learned. Pick a starting point and watch the roles re-rank. These six are illustrative; the system runs the same logic on any CV.</p>
+    <div class="persona-tabs" role="tablist" aria-label="Example starting points" id="persona-tabs"></div>
+    <div class="persona-panel" id="persona-panel" role="tabpanel" aria-live="polite"></div>
+  </section>
+</div>
+
+  <section class="block" id="how" style="padding-top:0">
+    <h2 class="big reveal">From CV to shortlist, with nothing hidden in between.</h2>
+    <p class="sub reveal">Five steps, each one visible to the candidate. The employer only enters at the last step — and only through a door the candidate opens.</p>
+    <div class="journey" id="journey">
+      <div class="progress" id="journey-progress"></div>
+      <div class="step reveal"><div class="step-num">1</div>
+        <div><h3>CV in, evidence out</h3><p>Upload a CV or paste the text. Screening extracts skills and keeps <strong>the sentence that proves each one</strong> attached, so you can check, edit or delete anything it found. You also get the hiring-manager read: what is strongest, what is unquantified, what a reviewer would cut.</p></div>
+        <div class="step-aside"><b>What you see</b>Every skill with its evidence, plus the roles this CV really pitches for — often not the one in the title.</div>
+      </div>
+      <div class="step reveal"><div class="step-num">2</div>
+        <div><h3>Roles found, gaps named</h3><p>The combined profile is matched against every role it could fit. Paste a job posting link and it scores fit against that exact posting; if the site blocks the read, <strong>paste the description instead</strong> and get the same result. No dead ends.</p></div>
+        <div class="step-aside"><b>Kept separate, always</b><span class="mono">You match</span> and <span class="mono">Gaps to close</span> are listed side by side, never blended into one vague percentage.</div>
+      </div>
+      <div class="step reveal"><div class="step-num">3</div>
+        <div><h3>Prepare before you perform</h3><p>Pick a target role and get a tailored CV built only from your own record, story prompts drawn from your evidence, a day-by-day prep plan, and a short referral note you can send to a person. <strong>Numbers only you can supply are flagged</strong>, never invented.</p></div>
+        <div class="step-aside"><b>The practice loop</b>Streaks, badges and one rule: outscore your last session.</div>
+      </div>
+      <div class="step reveal"><div class="step-num">4</div>
+        <div><h3>Interview under real conditions</h3><p>Questions generated for your target role, asked one at a time, with a clock on every answer. Speak or type. A weak answer earns a follow-up, the way a real interviewer probes. <strong>Same template for every candidate</strong> in a role, so scores can be compared fairly.</p></div>
+        <div class="step-aside"><b>Two modes</b>Quick when you have ten minutes. Full when it counts.</div>
+      </div>
+      <div class="step reveal"><div class="step-num">5</div>
+        <div><h3>Report first, shortlist second</h3><p>Every answer returns with rubric marks, strengths and what to fix, plus your trend across sessions. Sharing is your call: <strong>consent is per employer, per session</strong>, enforced in the system — not promised in a policy page.</p></div>
+        <div class="step-aside"><b>You hold the switch</b>No consent, no shortlist. Try the switch in the employer section below.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="interview" style="padding-top:0">
+    <div class="interview">
+      <div>
+        <h2 class="big reveal">A score you can argue with is a score you can trust.</h2>
+        <p class="sub reveal" style="margin-bottom:30px">Press play. This is one answer being interviewed and marked exactly the way the system does it — question, clock, follow-up, rubric, rationale.</p>
+        <ul class="feature-list">
+          <li class="reveal"><strong>Per-answer rationale, stored</strong>The mark, the rubric version and the written reasoning sit together, so any score can be audited later instead of just believed.</li>
+          <li class="reveal"><strong>Follow-ups that probe</strong>Asserted impact without a number gets challenged in-session, not discovered in rejection.</li>
+          <li class="reveal"><strong>Trend over time</strong>Sessions line up by answer type, so you can see whether practice is actually working.</li>
+          <li class="reveal"><strong>Gaps are homework, not verdicts</strong>Missing skills become a prep plan with days attached — not a silent no.</li>
+        </ul>
+      </div>
+      <div class="iv-card" aria-label="Animated example interview answer being scored">
+        <div class="iv-top"><b>Interview · Data Analyst</b><span class="mode">FULL MODE</span>
+          <span class="timer"><svg class="timer-ring" viewBox="0 0 38 38" aria-hidden="true"><circle class="track" cx="19" cy="19" r="16"></circle><circle class="fill" id="timer-fill" cx="19" cy="19" r="16" pathLength="100"></circle></svg><span id="timer-text">1:30</span></span>
+        </div>
+        <p class="iv-q" id="iv-q">Press play to run one scored answer.</p>
+        <p class="iv-a" id="iv-a"></p>
+        <div class="iv-follow" id="iv-follow"><b>Follow-up</b>“You said it saved time every month — how much, and how did you measure it?”</div>
+        <div class="rubric" id="iv-rubric">
+          <div class="rubric-row"><span>Specific evidence</span><div class="bar"><i data-w="88"></i></div><span class="mono" data-score="4.4">—</span></div>
+          <div class="rubric-row"><span>Depth of method</span><div class="bar"><i data-w="76"></i></div><span class="mono" data-score="3.8">—</span></div>
+          <div class="rubric-row"><span>Measured impact</span><div class="bar"><i data-w="52"></i></div><span class="mono" data-score="2.6">—</span></div>
+          <div class="rubric-row"><span>Clarity</span><div class="bar"><i data-w="84"></i></div><span class="mono" data-score="4.2">—</span></div>
+        </div>
+        <div class="iv-score"><b id="iv-total">—</b><span id="iv-why">Rubric marks and the rationale appear here, stored with the answer.</span></div>
+        <div class="iv-controls" style="margin-top:20px">
+          <button class="btn btn-light" id="iv-play" type="button">▶ Run the answer</button>
+          <span class="iv-status" id="iv-status">Illustrative example · voice or typing in the real session</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="prep" style="padding-top:0">
+    <div class="prep">
+      <div class="week reveal">
+        <h3>Your week before the interview</h3>
+        <p class="cap">A prep plan generated from your gaps — not a generic course list.</p>
+        <div class="day"><b>DAY 1</b><span><strong>Rebuild your three best stories</strong>From your own evidence, with the numbers flagged for you to confirm.</span><span class="mins">25 min</span></div>
+        <div class="day"><b>DAY 2</b><span><strong>Close the first gap</strong>The one skill your target role wants that your profile hasn't proven yet.</span><span class="mins">40 min</span></div>
+        <div class="day"><b>DAY 3</b><span><strong>Quick-mode interview</strong>Five questions against the clock. Beat yesterday's score.</span><span class="mins">10 min</span></div>
+        <div class="day"><b>DAY 4</b><span><strong>Tailored CV + referral note</strong>Built only from your record, ready to send to a person.</span><span class="mins">15 min</span></div>
+        <div class="day"><b>DAY 5</b><span><strong>Full-mode rehearsal</strong>The real template, follow-ups included. Read every rationale.</span><span class="mins">45 min</span></div>
+        <div class="streak" id="streak" aria-label="Example practice streak">
+          <i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i>8</i><i>9</i><i>10</i>
+        </div>
+        <p class="cap" style="margin:0">7-day streak. The game is simple: <strong style="color:var(--text)">outscore yourself</strong>.</p>
+        <div class="badges">
+          <span class="badge">★ First full interview</span>
+          <span class="badge">★ Evidence complete</span>
+          <span class="badge">★ 7-day streak</span>
+          <span class="badge locked">Top of field — locked</span>
+        </div>
+      </div>
+      <div>
+        <h2 class="big reveal">Preparation that behaves like a game, because it works like one.</h2>
+        <p class="sub reveal" style="margin-bottom:28px">Most candidates prepare alone, blind, and once. Screening turns preparation into a loop you can see: practise, get marked, read why, go again.</p>
+        <ul class="feature-list">
+          <li class="reveal"><strong>Streaks and badges</strong>Practice days build a streak; milestones unlock badges. Small wins, daily.</li>
+          <li class="reveal"><strong>Field ranking</strong>See where your interview score sits among candidates for the same role family — anonymised, always.</li>
+          <li class="reveal"><strong>Story bank from your evidence</strong>Prompts are generated from what you actually did, so answers stay specific under pressure.</li>
+          <li class="reveal"><strong>Honest numbers only</strong>Your tailored CV never invents metrics. Anything only you can supply is flagged for you to fill in.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="employers" style="padding-top:0">
+    <div class="employer">
+      <div>
+        <h2 class="big reveal">Employers get a shortlist they can interrogate.</h2>
+        <p class="sub reveal">Hand over a job description. Screening ranks candidates who <strong>consented to be seen by you</strong> and have completed an interview for that kind of role. Cold outreach works too: candidates are invited, interviewed, and only then ranked.</p>
+        <ul>
+          <li class="reveal"><strong>Fit and interview score, kept apart</strong>Role fit says how the evidence matches your posting. Interview score says how they performed. Both shown, never blended into a mystery number.</li>
+          <li class="reveal"><strong>Strengths and concerns to probe</strong>Every candidate arrives with what to trust and what to test in your own interview.</li>
+          <li class="reveal"><strong>Same template, fair comparison</strong>One interview structure per role means the ranking compares like with like.</li>
+          <li class="reveal"><strong>Honest when the pool is thin</strong>Early on, ranking says so plainly instead of dressing up two candidates as a market.</li>
+        </ul>
+      </div>
+      <div class="shortlist reveal" aria-label="Example employer shortlist with consent switch">
+        <h3>Shortlist for your posting</h3>
+        <p class="cap">Ranked by interview score. Role fit beside it, not inside it. Illustrative candidates.</p>
+        <div id="cand-list">
+          <div class="cand" data-score="82"><span class="rank">1</span><div><b>Candidate A</b><span>Support lead → QA evidence, SQL, bug reproduction</span></div><div class="num">82<small>INTERVIEW</small></div><div class="num">76%<small>ROLE FIT</small></div></div>
+          <div class="cand" data-score="78"><span class="rank">2</span><div><b>Candidate B</b><span>Accountant → forecasting, models, reconciliations</span></div><div class="num">78<small>INTERVIEW</small></div><div class="num">84%<small>ROLE FIT</small></div></div>
+          <div class="cand" data-score="74"><span class="rank">3</span><div><b>Candidate C</b><span>Teacher → curriculum, assessment design, LMS data</span></div><div class="num">74<small>INTERVIEW</small></div><div class="num">71%<small>ROLE FIT</small></div></div>
+          <div class="cand" data-score="69"><span class="rank">4</span><div><b>Candidate D</b><span>Retail manager → inventory, vendor and team operations</span></div><div class="num">69<small>INTERVIEW</small></div><div class="num">73%<small>ROLE FIT</small></div></div>
+        </div>
+        <div class="consent-row">
+          <button class="switch" id="consent-switch" type="button" role="switch" aria-checked="true" aria-label="Candidate C consent to appear on this shortlist"></button>
+          <p id="consent-text"><strong>Candidate C consented</strong> to this employer, for this session. Flip the switch to see the gate work.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="moat" style="padding-top:0">
+    <div class="moat">
+      <div>
+        <h2 class="big reveal">The moat isn't one person's career change. It's the loop.</h2>
+        <p class="sub reveal" style="margin-bottom:26px">Any tool can summarise a CV. Screening compounds: every interview makes the evidence graph smarter, every score is explained the same way, and distribution runs through the job boards candidates already use.</p>
+        <ul class="feature-list">
+          <li class="reveal"><strong>Evidence graph, not keyword index</strong>Skills tied to proving sentences, portable across roles and industries.</li>
+          <li class="reveal"><strong>Comparable scores</strong>One template per role and a published rubric make rankings mean something.</li>
+          <li class="reveal"><strong>Consent as architecture</strong>The gate is enforced in the system, which is why candidates actually show up.</li>
+          <li class="reveal"><strong>Distribution by API</strong>Job boards embed screening instead of building it. See below.</li>
+        </ul>
+      </div>
+      <div class="loop reveal" id="loop" aria-label="The Screening loop">
+        <div class="loop-step"><span class="dot">1</span><div><b>Evidence in</b><span>CVs, projects and skillsets become a combined profile.</span></div></div>
+        <div class="loop-step"><span class="dot">2</span><div><b>Roles discovered</b><span>Candidates see directions a title filter would never show them.</span></div></div>
+        <div class="loop-step"><span class="dot">3</span><div><b>Practice loop</b><span>Streaks, badges and explained scores pull candidates back daily.</span></div></div>
+        <div class="loop-step"><span class="dot">4</span><div><b>Consented shortlists</b><span>Employers rank only candidates who said yes, with rationale attached.</span></div></div>
+        <div class="loop-step"><span class="dot">5</span><div><b>Boards embed it</b><span>API distribution puts the loop inside every job board that wants screening.</span></div></div>
+        <p class="loop-foot">Each turn of the loop adds evidence, scores and trust. <strong>That accumulation is the moat</strong> — not any single feature, and not any single career story.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="api" style="padding-top:0">
+    <h2 class="big reveal">Job boards: embed the interview, keep your candidates.</h2>
+    <p class="sub reveal">Screening is offered as an API, so a board can add evidence-based matching and scored interviews to its own postings without building an interview engine.</p>
+    <div class="api">
+      <div class="code reveal" aria-label="Example API request and response"><span class="c"># Create a screening for one posting</span>
+<span class="k">POST</span> /v1/screenings
+{
+  <span class="s">"job_description"</span>: <span class="s">"..."</span>,
+  <span class="s">"mode"</span>: <span class="s">"full"</span>,
+  <span class="s">"consent_required"</span>: <span class="k">true</span>
+}
+
+<span class="c"># Ranked, consented, explained</span>
+<span class="k">GET</span> /v1/screenings/{id}/shortlist
+{
+  <span class="s">"candidates"</span>: [{
+    <span class="s">"interview_score"</span>: 82,
+    <span class="s">"role_fit"</span>: 0.76,
+    <span class="s">"strengths"</span>: [<span class="s">"SQL evidence"</span>],
+    <span class="s">"probe"</span>: [<span class="s">"measured impact"</span>],
+    <span class="s">"consent"</span>: <span class="s">"granted"</span>
+  }]
+}</div>
+      <ul class="api-points">
+        <li class="reveal"><strong>One template per role family</strong>Your postings inherit comparable scoring from day one.</li>
+        <li class="reveal"><strong>Consent travels with the data</strong>No candidate reaches a shortlist without granting it, on any surface.</li>
+        <li class="reveal"><strong>Fit and score stay separate</strong>Your employers see both numbers and the rationale behind each.</li>
+        <li class="reveal"><strong>Candidates stay yours</strong>The interview runs inside your product; the loop strengthens your board.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block faq" id="questions" style="padding-top:0">
+    <h2 class="big reveal">Questions, answered straight.</h2>
+    <div style="height:26px"></div>
+    <details><summary>I have skills but no matching job title. Does this work for me?</summary>
+      <p>That is the case Screening was built for — whether you are a support lead with QA evidence, an accountant who forecasts, a teacher who designs assessments, or a QA engineer who runs PySpark. Your profile is one combined pool, and <strong>a skill counts at full value regardless of where you used it</strong>.</p></details>
+    <details><summary>I am a fresher with no job history. Am I blocked?</summary>
+      <p>No. A skillset on its own, or a final-year project, is enough to build a profile, see role fit, get story prompts and sit an interview. Missing jobs never block you; they show up honestly as gaps with a plan to close them.</p></details>
+    <details><summary>What happens if a job link cannot be read?</summary>
+      <p>Some sites block automated reads. When that happens, Screening asks you to <strong>paste the job description text</strong> and runs the same fit and gap analysis on it. The result is identical; only the input route changes.</p></details>
+    <details><summary>Do employers see my scores automatically?</summary>
+      <p>Never. You consent per employer and per interview session. Until you do, your report is yours alone and no shortlist can include you. The consent gate is enforced in the system itself — try the switch in the employer section above.</p></details>
+    <details><summary>How is an interview score produced?</summary>
+      <p>Each answer is marked against a published rubric — specific evidence, depth of method, measured impact, clarity. The mark, the rubric version and a written rationale are stored together, and weak answers trigger follow-up questions during the session.</p></details>
+    <details><summary>Can I answer by voice?</summary>
+      <p>Yes. Questions can be spoken aloud and answers taken by voice where your device supports it, with typing always available as a fallback. Each answer runs against a clock you set before the session starts.</p></details>
+    <details><summary>We run a job board. How does the API work?</summary>
+      <p>You send a job description, Screening returns a screening your candidates can take inside your product, and you receive a ranked shortlist of consented candidates with fit, interview score, strengths and concerns kept separate. Distribution through boards is a core part of the product, not an afterthought.</p></details>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="close reveal">
+      <h2>Your title is one line. <em>Your evidence is the whole page.</em></h2>
+      <p>Start with the paths above: find the roles your evidence already fits. The full system then takes it from there — CV upload with evidence, a timed interview against the role you pick, and a score report you can read line by line. Public access opens with today's launch; follow the project to get the link the moment it is live.</p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="#paths">Find your paths</a>
+        <a class="btn btn-ghost" style="color:var(--dark-text);border-color:var(--dark-line)" href="https://github.com/sxaad69/screening" target="_blank" rel="noopener">Follow the launch on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="wordmark">Screening<span style="color:var(--accent)">.</span></span>
+    <span>Evidence in. Explained scores out. Consent always.</span>
+    <span class="spacer"></span>
+    <a href="#paths">Career paths</a>
+    <a href="#interview">Interview</a>
+    <a href="#employers">Employers</a>
+    <a href="#api">API</a>
+    <a href="#questions">Questions</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(id){ return document.getElementById(id); }
+
+  /* ---- Hero title rotator ---- */
+  var PAIRS = [
+    ["Support Lead","QA Engineer"],
+    ["Accountant","FP&A Analyst"],
+    ["Teacher","Instructional Designer"],
+    ["Retail Manager","Operations Manager"],
+    ["QA Engineer","Data Engineer"],
+    ["Marketing Exec","Growth Analyst"]
+  ];
+  var struck = $("struck-title"), rotator = $("rotator"), pairIdx = 0;
+  var strikePath = document.querySelector(".struck-wrap path");
+  if (!reduced && struck && rotator) {
+    setInterval(function(){
+      rotator.classList.add("swap");
+      setTimeout(function(){
+        pairIdx = (pairIdx + 1) % PAIRS.length;
+        struck.textContent = PAIRS[pairIdx][0];
+        rotator.textContent = PAIRS[pairIdx][1];
+        if (strikePath) {
+          strikePath.style.animation = "none";
+          void strikePath.getBoundingClientRect();
+          strikePath.style.animation = "";
+        }
+        rotator.classList.remove("swap");
+      }, 300);
+    }, 3000);
+  }
+
+  /* ---- Marquee ---- */
+  var PATHS = ["Support Lead → QA Engineer","Accountant → FP&A Analyst","Teacher → Instructional Designer","Retail Manager → Operations Manager","QA Engineer → Data Engineer","Marketing Exec → Growth Analyst","Final-Year Project → Junior Engineer","Support Agent → Product Operations","Bookkeeper → Data Analyst","Trainer → Learning & Development"];
+  var track = $("marquee-track");
+  if (track) {
+    var html = "";
+    for (var r = 0; r < 2; r++) PATHS.forEach(function(p){ html += "<span>" + p + "</span>"; });
+    track.innerHTML = html;
+  }
+
+  /* ---- Evidence scanner ---- */
+  var scanner = $("scanner");
+  var cvLines = scanner ? scanner.querySelectorAll(".cv-line") : [];
+  var chips = scanner ? scanner.querySelectorAll(".chip") : [];
+  var verdict = $("scan-verdict");
+  var scanTimers = [];
+  function playScan(){
+    scanTimers.forEach(clearTimeout); scanTimers = [];
+    cvLines.forEach(function(l){ l.classList.remove("lit"); });
+    chips.forEach(function(c){ c.classList.remove("in"); });
+    if (verdict) verdict.classList.remove("in");
+    if (scanner) { scanner.classList.remove("playing"); void scanner.offsetWidth; }
+    if (reduced) {
+      cvLines.forEach(function(l){ l.classList.add("lit"); });
+      chips.forEach(function(c){ c.classList.add("in"); });
+      if (verdict) verdict.classList.add("in");
+      return;
+    }
+    if (scanner) scanner.classList.add("playing");
+    cvLines.forEach(function(line, i){
+      scanTimers.push(setTimeout(function(){
+        line.classList.add("lit");
+        if (chips[i]) chips[i].classList.add("in");
+      }, 650 + i * 720));
+    });
+    scanTimers.push(setTimeout(function(){ if (verdict) verdict.classList.add("in"); }, 650 + cvLines.length * 720 + 250));
+  }
+  var replay = $("scan-replay");
+  if (replay) replay.addEventListener("click", playScan);
+  setTimeout(playScan, 500);
+
+  /* ---- Counters ---- */
+  function animateCount(el){
+    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+    if (reduced) { el.textContent = target; return; }
+    var start = null;
+    function frame(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 900, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- Reveal on scroll ---- */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      if (e.target.hasAttribute("data-count")) animateCount(e.target);
+      io.unobserve(e.target);
+    });
+  }, {threshold: .18}) : null;
+  document.querySelectorAll(".reveal, [data-count]").forEach(function(el){
+    if (io) io.observe(el); else { el.classList.add("in"); if (el.hasAttribute("data-count")) animateCount(el); }
+  });
+
+  /* ---- Persona explorer ---- */
+  var PERSONAS = [
+    { tab:"Support Lead", from:"Starting title · Customer Support Lead",
+      head:"Four years of bug reports were QA training in disguise.",
+      story:"Amara reproduced product bugs, queried payment data and ran release checks — none of it in her job description, all of it on her CV.",
+      evidence:["<b>Bug reproduction</b> — 300+ documented cases with logs and severity","<b>SQL</b> — investigating failed payments and disputes","<b>Onboarding design</b> — playbook that halved agent ramp time","<b>Release QA</b> — weekly checks after every deploy"],
+      roles:[
+        {name:"QA Engineer", fit:78, why:"Evidence: bug reproduction, SQL, release QA. Gap: test automation framework."},
+        {name:"Product Operations", fit:74, why:"Evidence: onboarding design, process documentation. Gap: roadmap tooling."},
+        {name:"Customer Success Manager", fit:69, why:"Evidence: account handling, training. Gap: renewals ownership."}],
+      note:"<strong>The title filter sees support.</strong> The evidence graph sees three hiring pipelines." },
+    { tab:"Accountant", from:"Starting title · Accountant",
+      head:"The forecast model was FP&A work. It just wasn't called that.",
+      story:"Daniel built rolling forecasts and reconciled ledgers for years before anyone used the words financial planning near his name.",
+      evidence:["<b>Forecasting</b> — rolling 12-month cash-flow model, monthly refresh","<b>Excel modelling</b> — scenario models used in board packs","<b>Reconciliations</b> — multi-entity ledger close, audit-ready","<b>SQL basics</b> — extracting transaction data for analysis"],
+      roles:[
+        {name:"FP&A Analyst", fit:81, why:"Evidence: forecasting, modelling, variance analysis. Gap: BI dashboarding."},
+        {name:"Data Analyst", fit:73, why:"Evidence: SQL, modelling, reconciliation logic. Gap: Python."},
+        {name:"Finance Operations Lead", fit:68, why:"Evidence: close process, controls. Gap: payments tooling."}],
+      note:"<strong>Same skills, three job families.</strong> Gaps become a prep plan, not a rejection." },
+    { tab:"Teacher", from:"Starting title · School Teacher",
+      head:"Curriculum design is instructional design with a smaller audience.",
+      story:"Priya designed assessments, tracked learner data and rebuilt a curriculum around outcomes — the core of L&D work, done in a classroom.",
+      evidence:["<b>Curriculum design</b> — full-year schemes mapped to outcomes","<b>Assessment design</b> — rubrics and moderation across a department","<b>Learner data</b> — tracking progress and intervening early","<b>Training delivery</b> — coaching new teachers through induction"],
+      roles:[
+        {name:"Instructional Designer", fit:79, why:"Evidence: curriculum, assessment, outcomes mapping. Gap: authoring tools."},
+        {name:"Learning & Development Specialist", fit:75, why:"Evidence: training delivery, coaching. Gap: corporate LMS admin."},
+        {name:"EdTech Customer Success", fit:66, why:"Evidence: learner data, stakeholder handling. Gap: SaaS renewals."}],
+      note:"<strong>Classroom evidence counts at full value</strong> in corporate learning roles." },
+    { tab:"Retail Manager", from:"Starting title · Retail Store Manager",
+      head:"Running a store is operations management with a shopfront.",
+      story:"Marcus forecast demand, managed vendors and scheduled a team of twenty — operations work that never carried the operations title.",
+      evidence:["<b>Demand forecasting</b> — seasonal stock planning across departments","<b>Vendor management</b> — supplier negotiations and delivery schedules","<b>Team operations</b> — rotas, training and performance for 20 staff","<b>Inventory control</b> — shrinkage down year on year"],
+      roles:[
+        {name:"Operations Manager", fit:80, why:"Evidence: forecasting, vendors, team ops. Gap: warehouse systems."},
+        {name:"Customer Success Manager", fit:70, why:"Evidence: retention, escalations, training. Gap: CRM tooling."},
+        {name:"Supply Chain Coordinator", fit:64, why:"Evidence: inventory, supplier schedules. Gap: ERP systems."}],
+      note:"<strong>Retail is a training ground</strong> the title filter refuses to recognise." },
+    { tab:"QA Engineer", from:"Starting title · QA Automation Engineer",
+      head:"Testing data at scale is data engineering evidence.",
+      story:"One path among many: load-testing pipelines, validating extracts and evaluating LLM outputs build a profile that reaches well past QA.",
+      evidence:["<b>PySpark</b> — testing huge data loads, full value wherever used","<b>SQL</b> — validating core-banking extracts against the ledger","<b>LLM evaluation</b> — validator builds that cut manual review","<b>Playwright</b> — end-to-end automation frameworks"],
+      roles:[
+        {name:"SDET", fit:84, why:"Evidence: Playwright, API testing, Python. Gap: none major."},
+        {name:"Data Engineer", fit:68, why:"Evidence: PySpark, SQL, pipeline validation. Gap: orchestration depth."},
+        {name:"AI QA / LLM Evaluation", fit:62, why:"Evidence: LLM validator, evaluation design. Gap: model training."}],
+      note:"<strong>PySpark is PySpark</strong> — even when a QA team paid for it. Same rule as every path above." },
+    { tab:"Fresh Graduate", from:"Starting point · Final-year project, no job yet",
+      head:"No job history is not the same as no evidence.",
+      story:"Lena's final-year project shipped a working app with tests and users. Screening treats that as a profile, not a blank page.",
+      evidence:["<b>Final-year project</b> — built, tested and demoed end to end","<b>Playwright</b> — automated tests written for the project","<b>SQL</b> — schema design and reporting queries","<b>Internship</b> — eight weeks shadowing a support team"],
+      roles:[
+        {name:"Junior QA Engineer", fit:71, why:"Evidence: Playwright, project testing. Gap: CI pipelines."},
+        {name:"Junior Data Analyst", fit:65, why:"Evidence: SQL, reporting. Gap: spreadsheet modelling depth."},
+        {name:"Graduate Software Engineer", fit:60, why:"Evidence: shipped project, version control. Gap: production experience."}],
+      note:"<strong>Missing jobs never block a fresher.</strong> They appear as gaps with a plan attached." }
+  ];
+  var tabsBox = $("persona-tabs"), panel = $("persona-panel");
+  function renderPersona(idx){
+    var p = PERSONAS[idx];
+    tabsBox.querySelectorAll(".ptab").forEach(function(t, i){
+      t.setAttribute("aria-selected", i === idx ? "true" : "false");
+    });
+    var rolesHtml = p.roles.map(function(r, i){
+      return '<div class="role-row' + (i === 0 ? " top" : "") + '">' +
+        '<div class="role-name">' + r.name + '</div><div class="role-fit" data-fit="' + r.fit + '">0%</div>' +
+        '<div class="role-why">' + r.why + '</div>' +
+        '<div class="bar"><i data-w="' + r.fit + '"></i></div></div>';
+    }).join("");
+    panel.innerHTML =
+      '<div><span class="persona-from">' + p.from + '</span><h3>' + p.head + '</h3>' +
+      '<p class="story">' + p.story + '</p><ul class="evidence-list">' +
+      p.evidence.map(function(e){ return "<li>" + e + "</li>"; }).join("") + "</ul></div>" +
+      '<div>' + rolesHtml + '</div>' +
+      '<p class="panel-note">' + p.note + ' Illustrative profile — the system runs this on a real CV.</p>';
+    panel.classList.remove("swap"); void panel.offsetWidth; panel.classList.add("swap");
+    requestAnimationFrame(function(){
+      panel.querySelectorAll(".bar i").forEach(function(bar, i){
+        setTimeout(function(){ bar.style.width = bar.getAttribute("data-w") + "%"; }, reduced ? 0 : i * 140);
+      });
+      panel.querySelectorAll(".role-fit").forEach(function(el){
+        var target = parseInt(el.getAttribute("data-fit"), 10);
+        if (reduced) { el.textContent = target + "%"; return; }
+        var start = null;
+        function frame(ts){
+          if (!start) start = ts;
+          var pr = Math.min((ts - start) / 800, 1);
+          el.textContent = Math.round(target * pr) + "%";
+          if (pr < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      });
+    });
+  }
+  if (tabsBox && panel) {
+    PERSONAS.forEach(function(p, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ptab"; b.textContent = p.tab;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+      b.addEventListener("click", function(){ renderPersona(i); });
+      tabsBox.appendChild(b);
+    });
+    renderPersona(0);
+  }
+
+  /* ---- Journey progress line ---- */
+  var journey = $("journey"), progress = $("journey-progress");
+  function updateJourney(){
+    if (!journey || !progress) return;
+    var rect = journey.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    var done = Math.min(Math.max((vh * .72 - rect.top) / rect.height, 0), 1);
+    progress.style.height = (done * rect.height) + "px";
+    journey.querySelectorAll(".step").forEach(function(step){
+      if (step.getBoundingClientRect().top < vh * .78) step.classList.add("in");
+    });
+  }
+  window.addEventListener("scroll", updateJourney, {passive:true});
+  window.addEventListener("resize", updateJourney);
+  updateJourney();
+
+  /* ---- Interview simulation ---- */
+  var QUESTION = "Tell me about an analysis that changed a decision your team made.";
+  var ANSWER = "Our month-end forecast kept missing by double digits. I rebuilt it from transaction-level SQL instead of summary sheets, found two revenue lines being double-counted, and the corrected forecast changed the hiring plan that quarter. The check now runs every close.";
+  var ivQ = $("iv-q"), ivA = $("iv-a"), ivFollow = $("iv-follow"),
+      ivPlay = $("iv-play"), ivStatus = $("iv-status"),
+      ivTotal = $("iv-total"), ivWhy = $("iv-why"),
+      timerText = $("timer-text"), timerFill = $("timer-fill");
+  var ivRun = 0;
+  function typeInto(el, text, speed, runId, done){
+    el.innerHTML = "";
+    var caret = document.createElement("span"); caret.className = "caret";
+    var i = 0;
+    (function step(){
+      if (runId !== ivRun) return;
+      i += 2;
+      el.textContent = text.slice(0, i);
+      el.appendChild(caret);
+      if (i < text.length) setTimeout(step, speed);
+      else { caret.remove(); if (done) done(); }
+    })();
+  }
+  function setTimer(secondsLeft, total){
+    var m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
+    timerText.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    timerFill.style.strokeDashoffset = String(100 - (secondsLeft / total) * 100);
+  }
+  function finishInterview(runId){
+    if (runId !== ivRun) return;
+    ivStatus.textContent = "Scoring against the published rubric…";
+    var rows = document.querySelectorAll("#iv-rubric .rubric-row");
+    rows.forEach(function(row, i){
+      setTimeout(function(){
+        if (runId !== ivRun) return;
+        var bar = row.querySelector(".bar i"), score = row.querySelector(".mono");
+        bar.style.width = bar.getAttribute("data-w") + "%";
+        score.textContent = score.getAttribute("data-score") + "/5";
+      }, reduced ? 0 : i * 320);
+    });
+    setTimeout(function(){
+      if (runId !== ivRun) return;
+      var target = 75, start = null;
+      ivWhy.textContent = "Why: concrete system, concrete fix, clear sequence. Impact is asserted, not measured — the follow-up is where the missing point lives.";
+      ivStatus.textContent = "Report stored with rubric version and rationale.";
+      ivPlay.textContent = "↻ Run it again";
+      ivPlay.disabled = false;
+      if (reduced) { ivTotal.textContent = target; return; }
+      function frame(ts){
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / 900, 1);
+        ivTotal.textContent = Math.round(target * p);
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }, reduced ? 0 : rows.length * 320 + 350);
+  }
+  function runInterview(){
+    ivRun++;
+    var runId = ivRun;
+    ivPlay.disabled = true;
+    ivPlay.textContent = "● Interview running";
+    ivFollow.classList.remove("in");
+    ivTotal.textContent = "—";
+    ivWhy.textContent = "Rubric marks and the rationale appear here, stored with the answer.";
+    document.querySelectorAll("#iv-rubric .bar i").forEach(function(b){ b.style.width = "0"; });
+    document.querySelectorAll("#iv-rubric .mono").forEach(function(s){ s.textContent = "—"; });
+    setTimer(90, 90);
+    if (reduced) {
+      ivQ.textContent = QUESTION; ivA.textContent = ANSWER;
+      ivFollow.classList.add("in"); setTimer(38, 90);
+      finishInterview(runId);
+      return;
+    }
+    ivStatus.textContent = "Question asked. Clock running — speak or type.";
+    typeInto(ivQ, QUESTION, 26, runId, function(){
+      var left = 90;
+      var tick = setInterval(function(){
+        if (runId !== ivRun) { clearInterval(tick); return; }
+        left -= 4;
+        if (left <= 38) { left = 38; clearInterval(tick); }
+        setTimer(left, 90);
+      }, 260);
+      typeInto(ivA, ANSWER, 14, runId, function(){
+        ivStatus.textContent = "Weak spot spotted: impact without a number.";
+        setTimeout(function(){
+          if (runId !== ivRun) return;
+          ivFollow.classList.add("in");
+          setTimeout(function(){ finishInterview(runId); }, 1300);
+        }, 450);
+      });
+    });
+  }
+  if (ivPlay) ivPlay.addEventListener("click", runInterview);
+
+  /* ---- Streak dots ---- */
+  var streak = $("streak");
+  if (streak && io) {
+    streak.querySelectorAll("i").forEach(function(dot, i){
+      dot.style.transitionDelay = (i * 70) + "ms";
+    });
+    var streakIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { streak.classList.add("in"); streakIo.disconnect(); }
+      });
+    }, {threshold:.4});
+    streakIo.observe(streak);
+  } else if (streak) streak.classList.add("in");
+
+  /* ---- Consent switch + re-rank ---- */
+  var consentSwitch = $("consent-switch"), consentText = $("consent-text");
+  var candList = $("cand-list");
+  function rerank(){
+    if (!candList) return;
+    var visible = Array.prototype.slice.call(candList.querySelectorAll(".cand:not(.hidden-cand)"));
+    visible.sort(function(a, b){ return (+b.getAttribute("data-score")) - (+a.getAttribute("data-score")); });
+    visible.forEach(function(cand, i){
+      cand.querySelector(".rank").textContent = i + 1;
+      candList.appendChild(cand);
+    });
+    candList.querySelectorAll(".cand.hidden-cand").forEach(function(cand){
+      cand.querySelector(".rank").textContent = "—";
+      candList.appendChild(cand);
+    });
+  }
+  if (consentSwitch && candList) {
+    consentSwitch.addEventListener("click", function(){
+      var on = consentSwitch.getAttribute("aria-checked") === "true";
+      var next = !on;
+      consentSwitch.setAttribute("aria-checked", next ? "true" : "false");
+      var candC = candList.querySelectorAll(".cand")[2];
+      /* Candidate C is identified by name so re-ranking never toggles the wrong row */
+      candList.querySelectorAll(".cand").forEach(function(c){
+        if (c.querySelector("b").textContent === "Candidate C") candC = c;
+      });
+      candC.classList.toggle("hidden-cand", !next);
+      consentText.innerHTML = next
+        ? "<strong>Candidate C consented</strong> to this employer, for this session. Flip the switch to see the gate work."
+        : "<strong>Consent withdrawn.</strong> Candidate C leaves the shortlist instantly — the employer never sees the score.";
+      rerank();
+    });
+  }
+
+  /* ---- Moat loop cycle ---- */
+  var loop = $("loop");
+  if (loop && !reduced) {
+    var steps = loop.querySelectorAll(".loop-step"), li = 0, loopTimer = null;
+    function cycle(){
+      steps.forEach(function(s, i){ s.classList.toggle("active", i === li); });
+      li = (li + 1) % steps.length;
+    }
+    var loopIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting && !loopTimer) { cycle(); loopTimer = setInterval(cycle, 1600); }
+        if (!e.isIntersecting && loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+      });
+    }, {threshold:.3});
+    loopIo.observe(loop);
+  } else if (loop) {
+    loop.querySelectorAll(".loop-step").forEach(function(s){ s.classList.add("active"); });
+  }
+})();
+</script>
+</body>
+</html>
